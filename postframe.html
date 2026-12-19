@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Postframe — Carousel Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1c2026;font:14px Arial,sans-serif;--blue:#334bea;--line:#e1e3e9}header,.row,nav,button,.tools{display:flex;align-items:center;gap:10px}
+header{height:74px;border-bottom:1px solid var(--line);padding:0 3vw;gap:16px}
+strong{font-size:23px;letter-spacing:-1px}header span{color:#747885;border-left:1px solid var(--line);padding:5px 16px}
+.push{margin-left:auto}small{font-size:12px;color:#686e7a}button,input,textarea{font:inherit;color:inherit}
+button{background:white;border:1px solid var(--line);padding:10px 14px;cursor:pointer;border-radius:9px;justify-content:center;font-weight:600}
+button:hover{background:#f1f3ff;border-color:#adb7ff}button:disabled{opacity:.35;cursor:default}
+.primary{background:var(--blue);color:white;padding:13px 20px;border:0}.primary:hover{background:#2337bd}
+main{display:grid;grid-template-columns:clamp(345px,31vw,440px) 1fr;min-height:calc(100vh - 74px)}
+aside{padding:28px 2.5vw;border-right:1px solid var(--line)}
+h2{font-size:19px;letter-spacing:-.6px;margin:0}label,h3{display:block;font-size:13px;font-weight:600;margin:19px 0 8px}
+input,textarea{width:100%;border:1px solid #d9dce4;padding:12px;border-radius:9px;line-height:1.45;resize:vertical;display:block}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+.tools button,nav button{padding:7px;border-radius:8px}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#themes button{width:36px;height:36px;border-radius:50%;border:2px solid white}
+[aria-pressed=true]{outline:2px solid var(--blue);outline-offset:2px}
+#themes{gap:13px;margin:14px 2px 24px}
+section{background:radial-gradient(#dcdfe8 .85px,transparent 1px) 0 0/17px 17px,#f5f6fa;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:25px 0;gap:22px;min-width:0}
+nav{gap:18px;font-size:13px;font-weight:bold;font-variant-numeric:tabular-nums}
+#poster{width:min(49vh,90%,510px);border-radius:7px;box-shadow:0 14px 32px #18245222,0 2px 5px #10183318}
+#strip{display:flex;gap:13px;max-width:95%;overflow:auto;padding:7px}
+#strip button{padding:0;border:0;flex:none;width:60px;height:75px;overflow:hidden;border-radius:5px}
+#strip canvas{width:100%}#strip #add{border:1px dashed #a4aaba;color:#575e70}
+#layout{background:#f2f3f7;border-radius:9px;padding:4px;gap:3px}
+#layout button{flex:1;border:none;background:none;font-size:13px;color:#666c7a;padding:9px}
+#layout [aria-pressed=true]{outline:none;background:white;box-shadow:0 1px 4px #171e351a;color:#222}
+#layout button:focus-visible{outline:2px solid var(--blue)}
+#png{width:100%;font-size:13px}
+@media(max-width:740px){header{height:60px;padding:0 15px;gap:6px}header span,header small{display:none}header .primary{margin-left:auto}strong{font-size:19px}.primary{padding:10px 12px;font-size:12px}main{display:flex;flex-direction:column-reverse}aside{padding:20px}section{padding:16px 0;gap:12px}#poster{width:min(39vh,76%)}#strip button{width:40px;height:50px}}
+</style>
+<header><svg style="width:32px;height:34px;stroke:none;fill:#334bea" viewBox="0 0 32 32"><path d="M1 7L17 1V23L1 29ZM21 5H31V29H21Z"/></svg><strong>Postframe</strong><span>Carousel Studio</span><small class="push" id="status" role="status"></small><button class="primary" id="pdf"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>Export PDF</button></header>
+<main>
+<aside>
+<div class="tools"><h2 id="heading"></h2><div class="push"></div><button id="back" title="Move earlier">←</button><button id="forward" title="Move later">→</button><button id="copy" title="Duplicate slide"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg></button><button id="del" title="Delete slide"><svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button></div>
+<label for="title">Headline</label><textarea rows="2" maxlength="85" id="title"></textarea>
+<label for="body">Supporting text</label><textarea rows="3" maxlength="180" id="body"></textarea>
+<h3>Layout</h3><div id="layout" class="row"></div>
+<hr>
+<h2>Carousel style</h2>
+<h3>Color theme</h3><div class="row" id="themes"></div>
+<label for="author">Author or brand</label><input id="author" maxlength="32">
+<hr><button id="png">Download current slide · PNG</button>
+</aside>
+<section aria-label="Preview">
+<nav><button id="prev" title="Previous slide">❮</button><div id="count"></div><button id="next" title="Next slide">❯</button></nav>
+<canvas id="poster" width="1080" height="1350"></canvas>
+<div id="strip"></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id)
+const themes={
+ Cobalt:['#263fe7','#fffdf3','#dfff63'],
+ Forest:['#10493d','#fff6dc','#ffaf87'],
+ Tangerine:['#ff622f','#221914','#fff4db'],
+ Ink:['#191a21','#fdfaf2','#c1adff'],
+ Plum:['#542457','#fff0de','#ff9da8'],
+ Sand:['#f5e9d3','#302821','#c84124']
+}
+let deck={author:'Design Notes',theme:'Cobalt',slides:[
+ {title:'Less noise.\nMore clarity.',body:'Three ways to make your next interface easier to use.',layout:'Cover'},
+ {title:'Give one action the spotlight.',body:'If every button is bold, people have to guess where to start. Pick the next step and give it the strongest contrast.',layout:'Story'},
+ {title:'Name the outcome.',body:'“Save draft” tells someone exactly what happens next. “Submit” leaves them wondering.',layout:'Story'},
+ {title:'Design for the empty screen.',body:'An empty inbox can feel like a win. An empty workspace needs a starting point. Write for the moment.',layout:'Story'},
+ {title:'What could you remove?',body:'Open your last design. Find one thing that makes the next step harder to see.',layout:'Closing'}
+]},i=0
+try{deck=JSON.parse(localStorage.getItem('postframe-v1'))||deck}catch{}
+const slides=deck.slides,num=n=>String(n).padStart(2,'0')
+function draw(canvas,index){
+ const s=slides[index],c=canvas.getContext('2d'),story=s.layout==='Story',closing=s.layout==='Closing'
+ let [bg,ink,accent]=themes[deck.theme]
+ if(story){[bg,ink]=[ink,bg];accent=ink}
+ c.setTransform(canvas.width/1080,0,0,canvas.height/1350,0,0)
+ c.fillStyle=bg;c.fillRect(0,0,1080,1350)
+ function write(str,x,y,size,weight=500,color=ink){
+  c.fillStyle=color;c.font=weight+' '+size+'px Arial, sans-serif';c.fillText(str,x,y,x===166?650:900)
+ }
+ for(let k=0;k<12;k++){
+  c.save();c.translate(106,100);c.rotate(k*Math.PI/6);c.fillStyle=accent;c.fillRect(-4,0,8,34);c.restore()
+ }
+ write(deck.author,166,112,36,700)
+ write(num(index+1)+' / '+num(slides.length),853,112,33)
+ function block(str,y,start,height,width,bold){
+  let size=start,lines
+  do{
+   c.font=(bold?'bold ':'')+size+'px Arial, sans-serif'
+   lines=[]
+   for(const para of str.replace(/\n(?![^\n]*$)/g,' ').split('\n')){
+    let line=''
+    for(const word of para.split(/\s+/)){
+     if(line&&c.measureText(line+' '+word).width>width){lines.push(line);line=''}
+     if(line)line+=' '
+     for(const ch of word){
+      if(c.measureText(line+ch).width>width){lines.push(line);line=''}
+      line+=ch
+     }
+    }
+    lines.push(line)
+   }
+   if(lines.length*size*(bold?1.05:1.3)<=height)break
+   size-=2
+  }while(size>10)
+  for(const line of lines){write(line,78,y+size*.85,size,bold?700:400);y+=size*(bold?1.05:1.3)}
+  return y
+ }
+ if(story)write(num(slides.slice(0,index+1).filter(item=>item.layout==='Story').length)+'.',78,365,160,700)
+ const bottom=block(s.title,story?440:216,story?110:144,story?375:320,924,true)
+ block(s.body,bottom+38,story?51:46,story?300:215,story?910:850,false)
+ c.save();c.strokeStyle=accent;c.lineWidth=7
+ if(!story){
+  for(let k=0;k<41;k++){
+   c.beginPath()
+   c.ellipse(745+5*k,1310-3*k,560-k*8,224-k*4, -1.04+k*.046,0,Math.PI*2)
+   c.stroke()
+  }
+ }else{c.fillStyle=ink;c.fillRect(80,1210,920,4)}
+ c.restore()
+ write(closing?'✦':'→',78,story?1300:1250,story?82:118,400,accent)
+ canvas.setAttribute('aria-label',[s.title,s.body].join(' '))
+}
+function button(parent,label,action){
+ const b=document.createElement('button');b.title=label;b.setAttribute('aria-label',label);b.onclick=action;$(parent).append(b);return b
+}
+function render(){
+ const s=slides[i]
+ $('heading').textContent='Slide '+num(i+1)
+ $('count').textContent=num(i+1)+'  /  '+num(slides.length)
+ $('prev').disabled=$('back').disabled=i===0
+ $('next').disabled=$('forward').disabled=i===slides.length-1
+ $('del').disabled=slides.length===1
+ for(const key of ['title','body','author'])$(key).value=key==='author'?deck.author:s[key]
+ for(const id of ['themes','strip','layout'])$(id).replaceChildren()
+ for(const name in themes){
+  const b=button('themes',name,()=>{deck.theme=name;save();render();$('themes').querySelector('[aria-pressed=true]').focus()})
+  b.style.background=themes[name][0];b.setAttribute('aria-pressed',deck.theme===name)
+ }
+ for(const name of ['Cover','Story','Closing']){
+  const b=button('layout',name,()=>{s.layout=name;save();render();$('layout').querySelector('[aria-pressed=true]').focus()})
+  b.textContent=name;b.setAttribute('aria-pressed',s.layout===name)
+ }
+ slides.forEach((slide,j)=>{
+  const b=button('strip','Slide '+(j+1),()=>go(j)),c=document.createElement('canvas')
+  b.setAttribute('aria-pressed',i===j);c.width=160;c.height=200;b.append(c);draw(c,j)
+ })
+ const add=button('strip','Add slide',()=>insert({title:'Your headline',body:'',layout:'Story'}))
+ add.id='add';add.textContent='＋'
+ draw($('poster'),i)
+ const strip=$('strip'),active=strip.children[i]
+ strip.scrollLeft=active.offsetLeft-strip.offsetLeft-strip.clientWidth/2+30
+}
+function save(){
+ try{localStorage.setItem('postframe-v1',JSON.stringify(deck));$('status').textContent='✓ Saved locally'}
+ catch{$('status').textContent='Storage unavailable'}
+}
+function go(j){i=j;render()}
+function insert(s){slides.splice(++i,0,s);save();render()}
+function move(d){const s=slides.splice(i,1)[0];i+=d;slides.splice(i,0,s);save();render()}
+$('back').onclick=()=>move(-1)
+$('forward').onclick=()=>move(1)
+$('prev').onclick=()=>go(i-1)
+$('next').onclick=()=>go(i+1)
+$('copy').onclick=()=>insert({...slides[i]})
+$('del').onclick=()=>{if(confirm('Delete this slide?')){slides.splice(i,1);save();go(Math.min(i,slides.length-1))}}
+for(const key of ['title','body','author'])$(key).oninput=e=>{
+ const value=e.target.value.replace(/\n{3,}/g,'\n\n').trim()
+ if(key==='author')deck.author=value
+ else slides[i][key]=value
+ draw($('poster'),i)
+ slides.forEach((_,j)=>{if(key==='author'||i===j)draw($('strip').children[j].firstChild,j)})
+ save()
+}
+function download(blob,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+$('png').onclick=()=>$('poster').toBlob(blob=>download(blob,'slide-'+num(i+1)+'.png'))
+// Binary JPEG streams keep the PDF self-contained. Record offsets in bytes.
+$('pdf').onclick=()=>{
+ const parts=[],offsets=[0]
+ let length=0
+ function append(data){parts.push(data);length+=data.length}
+ function object(str){offsets.push(length);append(offsets.length-1+' 0 obj\n'+str+'\n')}
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350
+ append('%PDF-1.4\n')
+ object('<< /Type /Catalog /Pages 2 0 R >>\nendobj')
+ object('<< /Type /Pages /Count '+slides.length+' /Kids ['+slides.map((_,j)=>(3+j*3)+' 0 R').join(' ')+'] >>\nendobj')
+ slides.forEach((_,j)=>{
+  draw(canvas,j)
+  const jpeg=Uint8Array.from(atob(canvas.toDataURL('image/jpeg',.96).split(',')[1]),ch=>ch.charCodeAt(0))
+  const p=3+j*3,cmd='q 540 0 0 675 0 0 cm /Im Do Q'
+  object('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 540 675] /Resources << /XObject << /Im '+(p+2)+' 0 R >> >> /Contents '+(p+1)+' 0 R >>\nendobj')
+  object('<< /Length '+cmd.length+' >>\nstream\n'+cmd+'\nendstream\nendobj')
+  object('<< /Type /XObject /Subtype /Image /Width 1080 /Height 1350 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.length+' >>\nstream')
+  append(jpeg);append('\nendstream\nendobj\n')
+ })
+ const start=length
+ append('xref\n0 '+offsets.length+'\n0000000000 65535 f \n')
+ for(const off of offsets.slice(1))append(String(off).padStart(10,'0')+' 00000 n \n')
+ append('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF')
+ download(new Blob(parts,{type:'application/pdf'}),'postframe.pdf')
+}
+render();save()
+</script>
+</html>

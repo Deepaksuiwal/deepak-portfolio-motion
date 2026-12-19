@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deepak Suiwal — AI Developer & Founder of BizvaAI</title>
+<meta name="description" content="Meet Deepak Suiwal, founder of BizvaAI in Jaipur. Explore his work in conversational AI, web design and business automation.">
+<link rel="preload" href="inter.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<section class="hero" id="home">
+<img class="portrait" src="deepak.webp" alt="Deepak Suiwal" fetchpriority="high">
+<header>
+<a class="logo" href="#home">Deepak<span>.</span></a>
+<nav id="nav"><a href="#home">Home</a><a href="#about">About</a><a href="#work">Work</a><a href="#services">Services</a><a href="#contact">Contact</a></nav>
+<a class="pill glass" href="mailto:contact@deepaksuiwal.com">Email me ↗</a>
+<button aria-controls="nav" aria-expanded="false">Menu</button>
+</header>
+<div class="intro"><div class="label">Hi, I’m <a href="#about">Deepak.</a></div>
+<h1>AI<br>Developer<span>.</span></h1></div>
+<div class="bio"><div class="label">Founder &amp; CEO, BizvaAI</div>
+<p>I build websites and AI agents that turn customer questions into booked calls.</p></div>
+<div class="bottom">
+<a class="scroll label" href="#about"><b>↓</b> Scroll to explore</a>
+<div class="actions"><a class="pill white" href="#work">View my work ↗</a><a class="pill glass" href="#contact">Let’s talk ↗</a></div>
+</div>
+</section>
+<div class="journey">
+<div class="line"></div>
+<section id="about">
+<div class="label">01 &nbsp; / &nbsp; About me</div>
+<h2>Deepak Suiwal<span>.</span></h2>
+<div class="split"><div>Jaipur, India<br><small>Working worldwide</small></div>
+<div><p>What happens when someone asks about your services at 11 pm? That’s the part of a website I’m most interested in.</p><p>I founded BizvaAI to help businesses answer those questions, follow up on WhatsApp and get the right people on a call. I work directly with founders, from our first conversation to launch.</p></div></div>
+</section>
+<section id="work">
+<div class="label">02 &nbsp; / &nbsp; Portfolio</div>
+<h2>Selected work<span>.</span></h2>
+<div class="cards">
+<a href="https://bizvaai.com/"><div><img src="bizva.webp" alt="BizvaAI website with a customer chat example"></div><h3>BizvaAI ↗</h3><small>AI agents &amp; business automation</small></a>
+<a href="postframe.html"><div><img src="postframe.png" alt="Postframe carousel editor"></div><h3>Postframe ↗</h3><small>Interactive LinkedIn carousel editor</small></a>
+</div>
+</section>
+<section id="services">
+<div class="label">03 &nbsp; / &nbsp; Services</div>
+<h2>What I build<span>.</span></h2>
+<details open><summary>Conversational AI</summary><p>Website and WhatsApp agents that answer common questions, collect enquiry details and hand sensitive conversations to your team.</p></details>
+<details><summary>Websites</summary><p>Mobile-friendly websites that show your work, explain your offer and give visitors a clear path to book a call.</p></details>
+<details><summary>Workflow automation</summary><p>I connect forms, calendars and customer records with tools like n8n and Make, so your team can follow up without copying details between apps.</p></details>
+</section>
+</div>
+<footer id="contact">
+<div class="label">04 &nbsp; / &nbsp; Contact</div>
+<h2>Let’s talk<span>.</span></h2>
+<a class="email" href="mailto:contact@deepaksuiwal.com">contact@deepaksuiwal.com ↗</a>
+<div class="links"><a href="https://www.linkedin.com/messaging/compose/?recipient=deepaksuiwal">LinkedIn ↗</a><a href="https://www.instagram.com/deepaksuiwal">Instagram ↗</a><a href="#home">Back to top ↑</a></div>
+</footer>
+</main>
+<script>
+const menu=document.querySelector('button'),nav=document.querySelector('nav')
+function toggle(open){
+ menu.setAttribute('aria-expanded',open)
+ menu.textContent=open?'Close':'Menu'
+ nav.classList.toggle('show',open)
+}
+menu.onclick=()=>toggle(!nav.classList.contains('show'))
+nav.onclick=()=>toggle(false)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){toggle(false);menu.focus()}})
+const journey=document.querySelector('.journey'),line=document.querySelector('.line')
+function update(){
+ const rect=journey.getBoundingClientRect()
+ line.style.transform='scaleY('+Math.min(1,Math.max(0,(innerHeight*.65-rect.top)/rect.height))+')'
+}
+addEventListener('scroll',update,{passive:true})
+new ResizeObserver(update).observe(journey)
+update()
+</script>
+</body></html>
